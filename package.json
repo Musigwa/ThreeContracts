@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "hardhat test --coverage"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.2.3",
