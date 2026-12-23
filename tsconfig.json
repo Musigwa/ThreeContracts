@@ -1,12 +1,22 @@
 {
   "compilerOptions": {
-    "lib": ["es2023"],
+    "lib": [
+      "es2023"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "es2023",
     "skipLibCheck": true,
     "outDir": "dist",
-    "types": ["node", "mocha"],
-    "verbatimModuleSyntax": true
+    "types": [
+      "node",
+      "mocha"
+    ],
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
   }
 }

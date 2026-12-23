@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "prepare": "husky",
-    "test": "hardhat test --coverage"
+    "typecheck": "tsc --noEmit",
+    "compile": "hardhat compile",
+    "test": "pnpm compile && hardhat test --coverage"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.2.3",
