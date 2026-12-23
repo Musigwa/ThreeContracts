@@ -1,57 +1,70 @@
-# Sample Hardhat 3 Project (`mocha` and `ethers`)
+# Three Small Contracts — Hardhat 3 + TypeScript
 
-This project showcases a Hardhat 3 project using `mocha` for tests and the `ethers` library for Ethereum interactions.
+Three Solidity smart contracts built and tested with **Hardhat 3**, **TypeScript**, **Mocha**, **Chai**, and **ethers.js**.
 
-To learn more about Hardhat 3, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3](https://hardhat.org/hardhat3-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+**Contracts:**
+- **SavingsGroup** (`contracts/SavingsGroup.sol`) — Owner-managed savings group where approved members can deposit ETH, query `balanceOf(member)`, and emit events on each deposit.
+- **ProduceLog** (`contracts/ProduceLog.sol`) — Agricultural delivery log storing `Delivery` structs (`farmer`, `kg`, `grade`, `timestamp`) in an on-chain array, restricted to approved collectors, emitting `DeliveryLogged`.
+- **TicketSale** (`contracts/TicketSale.sol`) — Fixed-price ticket sale with a maximum ticket cap, payable `buy()`, and custom errors for sold-out states, wrong payment amounts, and overpayment refunds.
 
-## Project Overview
+**Tech Stack:** Hardhat 3, Solidity 0.8.39, TypeScript, Mocha, Chai, ethers.js, pnpm
 
-This example project includes:
+---
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using `mocha` and ethers.js
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+## Project Structure
 
-## Usage
-
-### Running Tests
-
-To run all the tests in the project, execute the following command:
-
-```shell
-npx hardhat test
+```text
+├── contracts/
+│   ├── SavingsGroup.sol
+│   ├── ProduceLog.sol
+│   └── TicketSale.sol
+├── test/
+│   ├── SavingsGroup.test.ts
+│   ├── ProduceLog.test.ts
+│   └── TicketSale.test.ts
+├── hardhat.config.ts
+├── tsconfig.json
+└── package.json
 ```
 
-You can also selectively run the Solidity or `mocha` tests:
+---
 
-```shell
-npx hardhat test solidity
-npx hardhat test mocha
+## Setup & Compilation
+
+1. **Install dependencies:**
+   ```bash
+   pnpm install
+   ```
+
+2. **Compile the smart contracts:**
+   ```bash
+   pnpm hardhat compile
+   ```
+
+---
+
+## Running Tests
+
+Run the full Mocha + Chai test suite (covering both expected behavior and intentional revert cases):
+
+```bash
+pnpm hardhat test
 ```
 
-### Make a deployment to Sepolia
+To run an individual contract's test file:
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
-
-To run the deployment to a local chain:
-
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
+```bash
+pnpm hardhat test test/SavingsGroup.test.ts
+pnpm hardhat test test/ProduceLog.test.ts
+pnpm hardhat test test/TicketSale.test.ts
 ```
 
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
+---
 
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
+## Contract Overview & Security Features
 
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+| Contract | Key Functions | Access Control | Events & Custom Errors |
+| :--- | :--- | :--- | :--- |
+| **SavingsGroup** | `addMember(address)`, `deposit()`, `balanceOf(address)` | Only `owner` can add members; only registered members can deposit | Emits `MemberAdded` and `Deposited`; reverts with custom errors on unauthorized calls or zero deposits |
+| **ProduceLog** | `setCollector(address, bool)`, `addDelivery(...)`, `deliveries(uint256)` | Only `owner` can approve collectors; only approved collectors can log deliveries | Emits `CollectorApproved` and `DeliveryLogged`; reverts with custom errors for unapproved callers |
+| **TicketSale** | `buy()`, `ticketPrice()`, `maxTickets()`, `ticketsSold()` | Public payable purchase bounded by `maxTickets` and exact `ticketPrice` | Emits `TicketPurchased`; reverts with custom errors when sold out or when `msg.value` is invalid |
